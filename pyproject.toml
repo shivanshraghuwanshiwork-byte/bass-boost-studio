@@ -1,0 +1,35 @@
+[project]
+name = "bass-boost-studio"
+version = "0.1.0"
+description = "Build-to-earn bass-boosted music videos: royalty-free discovery + EQ boost + reactive/static visuals + AI metadata."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.40.0",
+    "httpx>=0.27.2",
+    "pydantic>=2.9.0",
+    "python-dotenv>=1.0.1",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "beautifulsoup4>=4.12.3",
+    "Pillow>=10.4.0",
+    "mutagen>=1.47.0",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.7.0"]
+upload = [
+    "google-api-python-client>=2.150.0",
+    "google-auth-oauthlib>=1.2.1",
+]
+# Optional: enables Google Veo 2 as an alternative background-loop source
+# (see src/visuals_veo.py and docs/VEO_SETUP.md). Veo has per-second costs —
+# this dep is intentionally NOT installed by default. Enable with:
+#   pip install -e ".[veo]"
+veo = ["google-genai>=0.3.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src"]

@@ -1,0 +1,45 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Credentials — never commit OAuth secrets or tokens.
+credentials/*.json
+
+# Licensed audio library — do not ship third-party audio.
+library/*/*.mp3
+library/*/*.wav
+library/*/*.flac
+library/*/*.m4a
+library/*/*.ogg
+# But DO ship the license + meta sidecars so the pipeline shape is clear.
+!library/*/*.license.json
+!library/*/*.meta.json
+
+# Pipeline outputs — large and ephemeral.
+output/
+review_queue/
+rejected/
+uploaded/
+
+# Experimental render outputs.
+research/previews/
+research/samples/
+research/analysis/
+research/pexels/
+samples/
+
+# Binary assets — keep the folder shape (via .gitkeep), not the content.
+assets/images/*.jpg
+assets/images/*.png
+assets/fonts/*.ttf
+assets/bg_loops/*.mp4
+assets/manual_loops/*.mp4
+assets/channel_banner.jpg
+assets/channel_logo.png
+
+# OS / IDE.
+.DS_Store
+*.log
+.cache

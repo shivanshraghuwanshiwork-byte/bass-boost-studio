@@ -1,0 +1,181 @@
+# Bass Boost Studio — runtime configuration.
+# Edit to change channel aesthetic; no code changes needed.
+
+channel:
+  # Picked 2026-04-29. "BASS DRIVE" was taken (BassDrive.com internet radio
+  # station since 1999 — YouTube flagged it as trademark conflict). Settled
+  # on 808 Highway: 808 = iconic bass drum, Highway = car-music context,
+  # unique enough to trademark later. Handle: @808highway.
+  name: "808 Highway"
+  tagline: "Royalty-free bass-boosted mixes for drives, workouts, late nights."
+  # Appended to every description. Put your socials/affiliate links here.
+  footer: |
+    Subscribe for weekly mixes. All tracks used under creator licenses from
+    NoCopyrightSounds (NCS), Pixabay Music (CC0), and YouTube Audio Library.
+
+boost:
+  # Chain per `bass-envelope-patterns.md` (2026-04-28):
+  # highpass -> equalizer (kick body) -> bass shelf -> aexciter -> parallel comp
+  #           -> hard limiter -> loudnorm
+  # The saturation (aexciter) carries the perceived "pump" — halving the
+  # static shelf gain and removing the high-shelf cut keeps mid/high clarity.
+  highpass_freq_hz: 35
+  # Gentle peak around kick-drum body.
+  peak_freq_hz: 60
+  peak_gain_db: 2.5
+  peak_q: 1.2
+  # Low-shelf boost — nudged to +4.5 (user: "amazing, +3% more"). History:
+  # +5 overbearing → +4 amazing → +4.5 test.
+  low_shelf_freq_hz: 85
+  low_shelf_gain_db: 4.5
+  # aexciter: harmonic saturation on the low-bass band.
+  exciter_amount: 0.4
+  exciter_drive_db: 6
+  exciter_freq_hz: 80
+  # Parallel compressor (glue).
+  parallel_threshold: 0.5
+  parallel_ratio: 3
+  # Fast limiter to catch transients.
+  limiter_threshold: 0.25
+  limiter_ratio: 8
+  # Mid-scoop — reference bass-boost uploads cut 300-1000 Hz by ~5-7 dB
+  # (auto_learn 2026-04-28, median -6.7 dB in mid band). This contrast is
+  # what makes bass FEEL louder without needing big sub gain. Promoted from
+  # experimental_pipeline.yaml after train+LOFIN render approved 2026-04-29.
+  mid_scoop_freq_hz: 700
+  mid_scoop_gain_db: -4
+  mid_scoop_q: 1.0
+  # Normalize to broadcast loudness (YouTube normalizes to ~-14 LUFS on playback;
+  # -12 LUFS leaves headroom and still feels "loud" in the mix).
+  loudnorm_i: -12
+  loudnorm_tp: -1.0
+  loudnorm_lra: 11
+  # Sub-bass synthesis: generates a 50Hz sine hit on every detected kick,
+  # mixed UNDER the track before EQ. This creates the chest-thump frequency
+  # that phone speakers can't reproduce from the original mix alone.
+  # Set sub_synth_enabled=false to skip (and fall back to pure-EQ boost).
+  sub_synth_enabled: true
+  sub_synth_freq_hz: 50.0
+  # -6 overbearing → -8 amazing → -7.5 test (user: "+3% more").
+  sub_synth_gain_db: -7.5
+  sub_synth_detect_threshold_db: 6.0
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+  # "single" = one track -> one video. "mix" = N tracks concatenated.
+  mode: "mix"
+  # 15 tracks at ~4min avg = ~60min mix. Library has 37 licensed NCS tracks
+  # (paginated scraper, 2026-04-28). `mix.py` caps at library size so this is
+  # safe even if the library shrinks.
+  mix_track_count: 15
+  mix_crossfade_sec: 2
+
+visuals:
+  # "manual" = pick a random mp4 from assets/manual_loops/ (Gemini/Sora/etc).
+  # "pexels" = hit the Pexels API with pexels_query. Falls back to pexels
+  # if the manual folder is empty.
+  source: "manual"
+  # Filter manual_loops by filename prefix (e.g. "cyberpunk" matches
+  # cyberpunk_01_*.mp4). Leave empty to pick from all loops.
+  manual_bucket: ""
+  # Used only when source=pexels.
+  pexels_query: "night city driving 4k"
+  min_clip_duration_sec: 10
+
+metadata:
+  # Claude model for title/description/tags/chapter/thumbnail_title generation.
+  model: "claude-haiku-4-5-20251001"
+  # Genre/mood keywords the generator weighs when picking titles.
+  vibe_keywords:
+    - "bass boosted"
+    - "car music"
+    - "edm mix"
+    - "late night drive"
+    - "workout"
+  # Max tags per video (YouTube limit is 500 chars across all tags).
+  max_tags: 15
+
+thumbnail:
+  # Overlay short `thumbnail_title` on a tinted video frame.
+  # Default is macOS system Impact; override with a custom font path if desired.
+  title_font: "/System/Library/Fonts/Supplemental/Impact.ttf"
+  title_size: 120
+  accent_color: "#00E5FF"
+  # Extract frame from video at this second for the background.
+  frame_at_sec: 30
+
+titles:
+  # In-video title burn-in. Three layers:
+  #   intro_card — full-screen title card at the start (duration below)
+  #   corner_overlay — channel name persistent in a corner
+  #   track_lower_third — per-track "Artist — Title" for mix mode at each boundary
+  enabled: true
+  font: "/System/Library/Fonts/Supplemental/Impact.ttf"
+  intro_card:
+    enabled: true
+    duration_sec: 4
+    size: 140
+    color: "#FFFFFF"
+    # Background: "black", "blur" (blurred video frame), or hex
+    background: "blur"
+  corner_overlay:
+    enabled: true
+    size: 36
+    color: "#00E5FF"
+    # tl | tr | bl | br
+    position: "tr"
+    padding_px: 30
+  track_lower_third:
+    enabled: true
+    duration_sec: 6     # how long the banner stays visible at each track change
+    size: 48
+    color: "#FFFFFF"
+    background_opacity: 0.55
+  # Beat-synced brightness pulse — disabled (superseded by drop_pulse which
+  # is more restrained and hits only on drops, not every kick).
+  kick_pulse:
+    enabled: false
+    intensity: 0.08
+    decay_ms: 120.0
+    max_kicks: 500
+  # Vinyl-disk channel logo centered on frame (reference car-music style).
+  # Keep the file at the configured path; run `python -m scripts.generate_logo`
+  # to regenerate the default.
+  center_logo:
+    enabled: true
+    path: "assets/channel_logo.png"
+    size_ratio: 0.35
+    opacity: 0.85
+    rotate_deg_per_min: 6.0
+  # Zoom-pulse on drop boundaries (reuses drop detection from src/drops.py).
+  drop_pulse:
+    enabled: true
+    zoom_peak: 1.05
+    ramp_in_sec: 0.8
+    hold_sec: 0.4
+    ramp_out_sec: 1.2
+
+discovery:
+  # Sources to pull from. Comment out any you don't want.
+  sources:
+    - ncs
+    - pixabay
+  # Max new tracks to pull per source per refresh. 60 covers ~3 pages of
+  # NCS which is plenty for weekly cadence.
+  max_new_per_source: 60
+  # Only pull tracks matching these genre/mood filters.
+  # Each source has its own genre taxonomy; the scraper maps these where possible.
+  preferred_genres:
+    - "trap"
+    - "dubstep"
+    - "drum & bass"
+    - "house"
+    - "future bass"
+
+pipeline:
+  # "auto" = generate and drop in output/. "approve" = queue for Telegram/CLI review.
+  mode: "approve"
+  # Name prefix for output files.
+  output_prefix: "mix"

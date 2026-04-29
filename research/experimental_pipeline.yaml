@@ -1,0 +1,75 @@
+# Experimental pipeline config — ISOLATED from main config.yaml.
+#
+# This file exists to tune the bass-boost chain against empirical data from
+# `research/auto_learn.py` WITHOUT touching the main pipeline. Workflow:
+#
+#   1. Run `python -m research.auto_learn` — downloads reference songs,
+#      computes spectrum deltas between originals and boosted-YouTube-uploads,
+#      writes `research/analysis/auto_learn_<date>.json`.
+#   2. Read the deltas. Adjust `boost` or `sub_synth` params below based on
+#      what the references actually do (e.g. "reference has +6 dB in 30–80 Hz;
+#      we're applying +4 dB → raise asubboost").
+#   3. Run `python -m research.render_experimental` — renders a preview using
+#      THESE params, writes to `research/previews/exp_<timestamp>.mp4`.
+#   4. Listen. If better than the main pipeline's output, note in `notes`
+#      below AND copy the winning values back to `../config.yaml` manually.
+#
+# Nothing here auto-applies. The main config is the source of truth for real
+# renders; this file is the lab bench.
+
+# ---------------- current experimental values ----------------
+# Start = mirror of ../config.yaml as of 2026-04-28. Modify freely.
+boost:
+  highpass_freq_hz: 35
+  peak_freq_hz: 60
+  peak_gain_db: 2.5
+  peak_q: 1.2
+  low_shelf_freq_hz: 85
+  low_shelf_gain_db: 3          # ↓ from 5 — auto_learn median +60-120 Hz delta = -0.46 dB (neutral)
+  exciter_amount: 0.4
+  exciter_drive_db: 6
+  exciter_freq_hz: 80
+  # NEW: mid scoop — auto_learn showed references cut 300-1000 Hz by -6.7 dB.
+  # This is what makes bass FEEL louder (contrast), not more sub boost.
+  mid_scoop_freq_hz: 700
+  mid_scoop_gain_db: -4
+  mid_scoop_q: 1.0
+  parallel_threshold: 0.5
+  parallel_ratio: 3
+  limiter_threshold: 0.25
+  limiter_ratio: 8
+  loudnorm_i: -12
+  loudnorm_tp: -1.0
+  loudnorm_lra: 11
+  sub_synth_enabled: true
+  sub_synth_freq_hz: 50.0
+  sub_synth_gain_db: -9.0       # ↓ from -6 — auto_learn median sub delta = +1.37 dB (we were over-doing it)
+  sub_synth_detect_threshold_db: 6.0
+
+# Which track to run the experimental render on. Pick one from library/ncs/.
+# If null, uses the first track the library yields.
+render:
+  # Melodic-house track for train visual pairing (slower, contemplative vibe).
+  track_name: "LOFIN — scars"
+  duration_sec: 60                  # intro + first drop
+  manual_bucket: "train"            # force train_*.mp4 background
+
+# ---------------- notes log ----------------
+# Append a new entry every iteration. Each one is a dated block with:
+#   - what you changed
+#   - what auto_learn deltas suggested (if any)
+#   - what you heard vs the prior iteration
+#   - verdict: promote | keep-iterating | discard
+notes:
+  - date: 2026-04-28
+    params_changed: "baseline — mirrors main config.yaml"
+    auto_learn_delta: "not yet run"
+    heard: "user: 'okayish, wouldn't upload yet' on pure-EQ; 'great, right direction' after sub_synth added"
+    verdict: keep-iterating
+
+  - date: 2026-04-29
+    params_changed: "low_shelf 5→3, added mid_scoop 700Hz -4dB Q=1.0"
+    auto_learn_delta: "median +60-120 Hz = -0.46 dB (neutral, don't add shelf); median 300-1000 Hz = -6.7 dB (reference uploads SCOOP the mids — this is what creates the 'bass forward' feel, not more sub)"
+    heard: "user: 'amazing one' on LOFIN—scars + train-window clip + spinning vinyl + 60s preview. Static background pairing (no zoompan/drop_pulse) was key for calm visual clip."
+    verdict: promote
+    promoted_to_main: "2026-04-29 — mid_scoop params copied to ../config.yaml. low_shelf was already at 4.5 in main (previous iteration)."
