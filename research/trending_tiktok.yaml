@@ -1,0 +1,35 @@
+# TikTok trending sounds — manual paste file.
+#
+# Why this is manual: TikTok exposes no public trending-sounds API. Their
+# Creative Center (https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/)
+# is a web UI gated behind a TikTok-for-Business login. Scraping it at scale
+# is brittle and against TOS.
+#
+# Workflow (weekly, ~2 min):
+#   1. Open https://ads.tiktok.com/business/creativecenter/inspiration/popular/music/
+#      (log in with any TikTok account — free).
+#   2. Filter: Region = your target (US / IN / GB...), Period = Last 7 days.
+#   3. Scroll through the top ~15-25 sounds. For each one that looks relevant
+#      (EDM / bass / electronic — skip pure-vocal pop / spoken-word / native
+#      language covers unless that's your niche), copy:
+#          - Title
+#          - Artist (shown below the title)
+#          - Creator Center URL
+#   4. Paste into `tracks:` below. Update the `updated:` date.
+#   5. Run `python -m research.trending` — the report will show which of these
+#      are already in your licensed library and which aren't.
+#
+# Alternatives that don't involve scraping:
+#   - Tokboard: https://tokboard.com/ (unofficial dashboard, limited)
+#   - Chartmetric (paid, API exists but $$$)
+#   - ByteDance's research API for verified partners
+
+updated: 2026-04-29
+region: US
+tracks:
+  # Example entries — replace these after your first Creative Center paste.
+  - title: "(example) Espresso"
+    artist: "Sabrina Carpenter"
+    url: "https://www.tiktok.com/music/example"
+    views: 2300000
+    notes: "placeholder — delete after first real paste"

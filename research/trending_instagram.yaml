@@ -1,0 +1,27 @@
+# Instagram Reels trending audio — manual paste file.
+#
+# Why this is manual: Meta's Graph API does not expose trending Reels audio.
+# The data is only visible inside the Reels Creator Studio UI for business
+# accounts, and the rate of change is high enough that scraping wouldn't be
+# worth the maintenance.
+#
+# Workflow (weekly, ~2 min):
+#   1. Open Instagram → Reels Creator Studio → "Trending audio" (business
+#      account required).
+#      OR: Later.com publishes a public "Trending Reels Audio" report each
+#      week at https://later.com/blog/instagram-reels-trending-audio/
+#   2. Note the top 10-15 sounds for your target region / genre.
+#   3. Paste into `tracks:` below.
+#
+# Alternatives:
+#   - Metricool (free tier has trending audio)
+#   - Creator.Market (paid)
+
+updated: 2026-04-29
+region: US
+tracks:
+  - title: "(example) Die With A Smile"
+    artist: "Lady Gaga, Bruno Mars"
+    url: ""
+    views: null
+    notes: "placeholder — delete after first real paste"
